@@ -46,17 +46,24 @@
     return `${days} : ${String(hours).padStart(2, '0')} : ${String(minutes).padStart(2, '0')} : ${String(seconds).padStart(2, '0')}`;
   }
 
-  function ageOn(born, date) {
+  function factAge(item) {
+    if (item.age) return item.age;
+    const { born, date } = item;
     return Number(date.slice(0, 4)) - Number(born.slice(0, 4)) - (date.slice(5) < born.slice(5) ? 1 : 0);
   }
 
-  // One fact per calendar day, so every tab shows the same one.
+  // One fact per calendar day, so every tab shows the same one. Every third day it is someone younger.
   function dailyInspiration(inspirations, age, now) {
-    const matches = inspirations.filter((item) => ageOn(item.born, item.date) === age);
-    if (!matches.length) return null;
+    const sameAge = inspirations.filter((item) => factAge(item) === age);
+    // By name, because the list is grouped by age and this mixes the ages.
+    const younger = inspirations.filter((item) => factAge(item) < age).sort((a, b) => a.name.localeCompare(b.name));
     const day = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
-    const item = matches[day % matches.length];
-    return { text: `At ${age}, ${item.name} ${item.text}`, url: item.url };
+    const turn = Math.floor(day / 3);
+    const showYounger = younger.length && (day % 3 === 2 || !sameAge.length);
+    const item = showYounger
+      ? younger[turn % younger.length]
+      : sameAge[(turn * 2 + (day % 3)) % sameAge.length];
+    return item ? { ...item, text: `At ${factAge(item)}, ${item.name} ${item.text}` } : null;
   }
 
   function countdownRows(data, now, inspirations) {
@@ -89,7 +96,7 @@
   window.CountdownLogic = {
     parseDateOnly,
     nextBirthday,
-    ageOn,
+    factAge,
     countdownRows
   };
 }());

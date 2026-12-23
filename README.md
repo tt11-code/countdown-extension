@@ -11,11 +11,16 @@ page is technically able to read the displayed text.
 
 ## Daily inspiration
 
-The birthday countdown shows one achievement by someone who was your current age,
-linked to its Wikipedia source. It changes daily and can be turned off in the
-popup. The facts are bundled in `inspirations.js`, so nothing is looked up or sent
-anywhere. They cover ages 16 to 40. Ages are calculated from the birth and event
-dates stored with each fact.
+A card on the left shows something remarkable someone did at your current age, or,
+every third day, at a younger age. It has a picture and a link to its source. In small windows it becomes a line
+under the birthday countdown. It changes daily and can be turned off in the popup.
+
+The facts are in `inspirations.js` and the pictures in `images/`, so nothing is
+looked up or sent anywhere. They cover ages 13 to 40. The comment at the top of
+`inspirations.js` explains how to add a fact. Run the check below afterwards.
+
+The pictures come from Wikimedia Commons and were resized. Each one keeps its own
+licence, listed with its photographer and source in `inspirations.js`.
 
 ## Load locally
 

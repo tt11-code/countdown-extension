@@ -46,3 +46,46 @@
     font-size: 1.8rem;
   }
 }
+
+/* Keeps long milestone titles clear of the card. */
+#countdown-extension-dashboard.countdown-extension-has-card { width: min(760px, calc(100% - 560px)); }
+#countdown-extension-dashboard.countdown-extension-has-card .countdown-extension-inspiration { display: none; }
+#countdown-extension-card {
+  display: none;
+  position: fixed;
+  top: 50%;
+  box-sizing: border-box;
+  width: 240px;
+  padding: 12px;
+  border-radius: 20px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  font-family: Arial, Helvetica, sans-serif;
+  text-align: left;
+  transform: translateY(-50%);
+}
+#countdown-extension-card.countdown-extension-fits:not([hidden]) { display: block; }
+#countdown-extension-card a { color: inherit; text-decoration: none; }
+#countdown-extension-card a:hover { text-decoration: underline; }
+#countdown-extension-card .countdown-extension-card-link { display: block; }
+#countdown-extension-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: 50% 8%;
+}
+#countdown-extension-card .countdown-extension-card-text {
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#countdown-extension-card .countdown-extension-credit {
+  display: block;
+  margin-top: 8px;
+  font-size: 10px;
+  line-height: 1.4;
+  opacity: .7;
+  overflow-wrap: anywhere;
+}

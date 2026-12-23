@@ -10,6 +10,15 @@
   function showMessage(id, text) { document.getElementById(id).textContent = text; }
   function text(tag, className, value) { const node = document.createElement(tag); node.className = className; node.textContent = value; return node; }
   function button(label, action) { const node = document.createElement('button'); node.type = 'button'; node.textContent = label; node.dataset.action = action; return node; }
+  function iconButton(label, action, disabled) {
+    const node = button('', action);
+    node.className = 'icon';
+    node.title = label;
+    node.setAttribute('aria-label', label);
+    node.disabled = Boolean(disabled);
+    node.innerHTML = `<svg aria-hidden="true"><use href="#icon-${action}"></use></svg>`;
+    return node;
+  }
 
   function render() {
     document.getElementById('birthday-date').value = data.birthday || '';
@@ -24,15 +33,22 @@
       const row = document.createElement('article');
       row.className = 'milestone-row';
       row.dataset.id = id;
-      row.append(
+      const label = document.createElement('div');
+      label.append(
         text('p', 'milestone-name', `${index + 1}. ${birthday ? 'Birthday countdown' : milestone.title}`),
-        text('p', 'milestone-meta', birthday ? (data.birthday ? `Turns ${CountdownLogic.nextBirthday(data.birthday, new Date()).age}` : 'No date saved') : `${milestone.date}${milestone.time ? ` at ${milestone.time}` : ''}${milestone.subtitle ? ` - ${milestone.subtitle}` : ''}`),
-        button(birthday ? 'Edit date' : 'Edit', 'edit'),
-        button('Move up', 'up'),
-        button('Move down', 'down')
+        text('p', 'milestone-meta', birthday ? (data.birthday ? `Turns ${CountdownLogic.nextBirthday(data.birthday, new Date()).age}` : 'No date saved') : `${milestone.date}${milestone.time ? ` at ${milestone.time}` : ''}${milestone.subtitle ? ` - ${milestone.subtitle}` : ''}`)
       );
-      if (!birthday) row.append(button(pendingDeleteId === id ? 'Confirm delete' : 'Delete', pendingDeleteId === id ? 'confirm-delete' : 'delete'));
-      if (pendingDeleteId === id) row.append(button('Cancel', 'cancel-delete'));
+      row.append(label);
+      if (pendingDeleteId === id) {
+        row.append(button('Confirm delete', 'confirm-delete'), button('Cancel', 'cancel-delete'));
+      } else {
+        row.append(
+          iconButton('Move up', 'up', index === 0),
+          iconButton('Move down', 'down', index === data.order.length - 1),
+          iconButton(birthday ? 'Edit date' : 'Edit', 'edit')
+        );
+        if (!birthday) row.append(iconButton('Delete', 'delete'));
+      }
       milestonesElement.appendChild(row);
     });
   }
@@ -93,7 +109,8 @@
   });
 
   milestonesElement.addEventListener('click', async (event) => {
-    const target = event.target;
+    const target = event.target.closest('button');
+    if (!target) return;
     const action = target.dataset.action;
     const row = target.closest('.milestone-row');
     if (!action || !row) return;

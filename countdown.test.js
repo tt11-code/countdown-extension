@@ -1,9 +1,10 @@
 // Run with: node countdown.test.js
 const assert = require('node:assert');
+const { existsSync } = require('node:fs');
 globalThis.window = {};
 require('./countdown.js');
 require('./inspirations.js');
-const { ageOn, countdownRows, parseDateOnly } = window.CountdownLogic;
+const { factAge, countdownRows, parseDateOnly } = window.CountdownLogic;
 const facts = window.CountdownInspirations;
 
 const data = {
@@ -26,24 +27,33 @@ assert.strictEqual(rows(2025, 0, 31, 12)[0].value, 'This milestone has arrived.'
 assert.strictEqual(rows(2025, 0, 31, 23, 59, 59)[0].title, 'Trip');
 assert.strictEqual(rows(2025, 1, 1)[0].title, '', 'arrived milestone is hidden the next day');
 assert.deepStrictEqual(countdownRows({ ...data, birthdayEnabled: false }, new Date(2025, 1, 1), []), []);
-// Inspiration: uses the current age, stays the same all day, changes the next day, and can be turned off.
+// Inspiration: same all day, changes the next day, someone younger every third day, and can be turned off.
 const inspiration = (birthday, showInspiration, ...date) =>
   countdownRows({ ...data, birthday, showInspiration, milestones: [], order: ['birthday'] }, new Date(...date), facts)[0].inspiration;
 const morning = inspiration('2000-06-15', true, 2025, 5, 14, 0, 1);
-assert.match(morning.text, /^At 24, /);
 assert.deepStrictEqual(inspiration('2000-06-15', true, 2025, 5, 14, 23, 59), morning);
 assert.notDeepStrictEqual(inspiration('2000-06-15', true, 2025, 5, 13), morning);
-assert.match(inspiration('2000-06-15', true, 2025, 5, 15).text, /^At 25, /, 'switches on the birthday');
 assert.strictEqual(inspiration('2000-06-15', false, 2025, 5, 14), null);
-assert.strictEqual(inspiration('1950-06-15', true, 2025, 5, 14), null, 'no facts for this age');
+assert.strictEqual(inspiration('2015-06-15', true, 2025, 5, 14), null, 'nobody that young in the list');
+const shownAges = (birthday, start, days) =>
+  Array.from({ length: days }, (_, day) => factAge(inspiration(birthday, true, 2025, 5, start + day)));
+const twoMonths = shownAges('2000-01-01', 1, 60);
+assert.strictEqual(twoMonths.filter((age) => age === 25).length, 40, 'own age two days out of three');
+assert.strictEqual(twoMonths.filter((age) => age < 25).length, 20, 'someone younger every third day');
+assert.ok(new Set(twoMonths).size > 8, 'younger days cover many ages');
+assert.ok(!shownAges('2000-06-15', 12, 3).includes(25) && shownAges('2000-06-15', 15, 3).includes(25), 'switches on the birthday');
+assert.ok(shownAges('1950-01-01', 1, 6).every((age) => age <= 40), 'older than the list still gets a fact');
 
 const perAge = {};
 facts.forEach((fact) => {
-  assert.ok(parseDateOnly(fact.born) && parseDateOnly(fact.date), `bad date: ${fact.name}`);
-  assert.ok(fact.name && fact.text && fact.url.startsWith('https://en.wikipedia.org/wiki/'), `incomplete: ${fact.name}`);
-  const age = ageOn(fact.born, fact.date);
+  assert.ok((fact.age || parseDateOnly(fact.born)) && parseDateOnly(fact.date), `bad date: ${fact.name}`);
+  assert.ok(fact.name && fact.text && fact.url.startsWith('https://'), `incomplete: ${fact.name}`);
+  if (fact.image) {
+    assert.ok(existsSync(`${__dirname}/images/${fact.image}`), `missing picture: ${fact.name}`);
+    assert.ok(fact.credit && fact.creditUrl.startsWith('https://'), `missing photo credit: ${fact.name}`);
+  }
+  const age = factAge(fact);
   perAge[age] = (perAge[age] || 0) + 1;
 });
-const expected = Object.fromEntries(Array.from({ length: 25 }, (_, index) => [index + 16, 7]));
-assert.deepStrictEqual(perAge, expected, '7 facts for every age from 16 to 40');
+for (let age = 13; age <= 40; age += 1) assert.ok(perAge[age] >= 7, `fewer than 7 facts for age ${age}`);
 console.log('ok');
