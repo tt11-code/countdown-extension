@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Minimalist Birthday & Milestone Countdown",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Adds birthday and milestone countdowns to the Google homepage and opens it in new tabs.",
   "permissions": [
     "storage"
@@ -27,6 +27,7 @@
       "js": [
         "shared-storage.js",
         "countdown.js",
+        "inspirations.js",
         "google-homepage.js"
       ],
       "css": [

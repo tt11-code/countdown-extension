@@ -24,6 +24,13 @@
   font-weight: 400;
 }
 #countdown-extension-dashboard .countdown-extension-support { margin-top: 4px; }
+#countdown-extension-dashboard .countdown-extension-inspiration {
+  display: inline-block;
+  margin-top: 6px;
+  color: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+}
 #countdown-extension-dashboard .countdown-extension-manage {
   padding: 0;
   border: 0;

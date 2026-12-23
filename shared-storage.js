@@ -30,6 +30,7 @@
     return {
       birthday: typeof source.birthday === 'string' ? source.birthday : '',
       birthdayEnabled: source.birthdayEnabled !== false,
+      showInspiration: source.showInspiration !== false,
       milestones: normalizedMilestones,
       order
     };

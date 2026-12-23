@@ -14,6 +14,7 @@
   function render() {
     document.getElementById('birthday-date').value = data.birthday || '';
     document.getElementById('birthday-enabled').checked = data.birthdayEnabled;
+    document.getElementById('show-inspiration').checked = data.showInspiration;
     milestonesElement.replaceChildren();
     const byId = new Map(data.milestones.map((milestone) => [milestone.id, milestone]));
     data.order.forEach((id, index) => {
@@ -87,6 +88,10 @@
     if (data.birthday) await updateData((latest) => { latest.birthdayEnabled = event.target.checked; });
     else showMessage('birthday-message', 'Save a birthday to apply this setting.');
   });
+  document.getElementById('show-inspiration').addEventListener('change', async (event) => {
+    await updateData((latest) => { latest.showInspiration = event.target.checked; });
+  });
+
   milestonesElement.addEventListener('click', async (event) => {
     const target = event.target;
     const action = target.dataset.action;

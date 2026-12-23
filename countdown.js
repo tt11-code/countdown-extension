@@ -46,13 +46,31 @@
     return `${days} : ${String(hours).padStart(2, '0')} : ${String(minutes).padStart(2, '0')} : ${String(seconds).padStart(2, '0')}`;
   }
 
-  function countdownRows(data, now) {
+  function ageOn(born, date) {
+    return Number(date.slice(0, 4)) - Number(born.slice(0, 4)) - (date.slice(5) < born.slice(5) ? 1 : 0);
+  }
+
+  // One fact per calendar day, so every tab shows the same one.
+  function dailyInspiration(inspirations, age, now) {
+    const matches = inspirations.filter((item) => ageOn(item.born, item.date) === age);
+    if (!matches.length) return null;
+    const day = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
+    const item = matches[day % matches.length];
+    return { text: `At ${age}, ${item.name} ${item.text}`, url: item.url };
+  }
+
+  function countdownRows(data, now, inspirations) {
     const byId = new Map(data.milestones.map((milestone) => [milestone.id, milestone]));
     return data.order.flatMap((id) => {
       if (id === 'birthday') {
         const birthday = data.birthdayEnabled && nextBirthday(data.birthday, now);
         return birthday
-          ? [{ value: formatDuration(birthday.target - now), title: '', support: `Until I turn ${birthday.age} years old` }]
+          ? [{
+            value: formatDuration(birthday.target - now),
+            title: '',
+            support: `Until I turn ${birthday.age} years old`,
+            inspiration: data.showInspiration ? dailyInspiration(inspirations, birthday.age - 1, now) : null
+          }]
           : [];
       }
       const milestone = byId.get(id);
@@ -71,6 +89,7 @@
   window.CountdownLogic = {
     parseDateOnly,
     nextBirthday,
+    ageOn,
     countdownRows
   };
 }());

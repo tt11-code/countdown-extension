@@ -28,8 +28,8 @@
 
   function render() {
     if (!dashboard || !data) return;
-    const rows = CountdownLogic.countdownRows(data, new Date());
-    const nextLayout = JSON.stringify(rows.map((row) => [row.title, row.support]));
+    const rows = CountdownLogic.countdownRows(data, new Date(), CountdownInspirations);
+    const nextLayout = JSON.stringify(rows.map((row) => [row.title, row.support, row.inspiration]));
     if (nextLayout !== layout) {
       layout = nextLayout;
       dashboard.replaceChildren(...rows.map((row) => {
@@ -38,6 +38,11 @@
         item.append(node('p', 'countdown-extension-value', ''));
         if (row.title) item.append(node('p', 'countdown-extension-title', row.title));
         if (row.support) item.append(node('p', 'countdown-extension-support', row.support));
+        if (row.inspiration) {
+          const link = node('a', 'countdown-extension-inspiration', row.inspiration.text);
+          link.href = row.inspiration.url;
+          item.append(link);
+        }
         return item;
       }));
       if (rows.length) {
