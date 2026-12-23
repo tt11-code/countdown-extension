@@ -33,6 +33,20 @@
     return element;
   }
 
+  function refreshButton() {
+    const button = node('button', 'countdown-extension-refresh', '↻');
+    button.type = 'button';
+    button.title = 'Show another';
+    button.setAttribute('aria-label', 'Show another inspiration');
+    // Saving updates every open tab through storage.onChanged.
+    button.addEventListener('click', async () => {
+      const latest = await CountdownStorage.get();
+      latest.inspirationSkips += 1;
+      await CountdownStorage.save(latest);
+    });
+    return button;
+  }
+
   function renderCard(inspiration) {
     card.hidden = !inspiration;
     if (!inspiration) return;
@@ -44,8 +58,10 @@
       main.append(image);
     }
     main.append(node('span', 'countdown-extension-card-text', inspiration.text));
-    card.replaceChildren(main);
-    if (inspiration.credit) card.append(link('countdown-extension-credit', `${inspiration.pictured ? `Pictured: ${inspiration.pictured}. ` : ''}Photo: ${inspiration.credit}`, inspiration.creditUrl));
+    const footer = node('div', 'countdown-extension-card-footer', '');
+    if (inspiration.credit) footer.append(link('countdown-extension-credit', `${inspiration.pictured ? `Pictured: ${inspiration.pictured}. ` : ''}Photo: ${inspiration.credit}`, inspiration.creditUrl));
+    footer.append(refreshButton());
+    card.replaceChildren(main, footer);
   }
 
   // Google sometimes shows a left sidebar that pushes the centred content right, so measure from that content.
@@ -53,9 +69,11 @@
     const box = dashboard.getBoundingClientRect();
     const pageWidth = document.documentElement.clientWidth;
     const sidebar = Math.max(0, Math.round(box.left + box.right - pageWidth));
-    // Google's search box is about 690px wide, which leaves room for the card on each side from 1250px.
-    const fits = pageWidth - sidebar >= 1250 && window.innerHeight >= 540;
-    card.style.left = `${sidebar + 24}px`;
+    // Google's search box is about 690px wide. Fill the space beside it, less a 16px gap on each side.
+    const width = Math.min(240, Math.floor((pageWidth - sidebar - 690) / 2) - 32);
+    const fits = width >= 180 && window.innerHeight >= 540;
+    card.style.left = `${sidebar + 16}px`;
+    card.style.width = `${width}px`;
     card.classList.toggle('countdown-extension-fits', fits);
     dashboard.classList.toggle('countdown-extension-has-card', fits);
   }
@@ -66,6 +84,7 @@
     const nextLayout = JSON.stringify(rows.map((row) => [row.title, row.support, row.inspiration]));
     if (nextLayout !== layout) {
       layout = nextLayout;
+      const refreshing = document.activeElement.classList.contains('countdown-extension-refresh');
       dashboard.replaceChildren(...rows.map((row) => {
         const item = document.createElement('article');
         item.className = 'countdown-extension-item';
@@ -73,7 +92,11 @@
         if (row.title) item.append(node('p', 'countdown-extension-title', row.title));
         if (row.support) item.append(node('p', 'countdown-extension-support', row.support));
         // Shown instead of the card when the window is too small for it.
-        if (row.inspiration) item.append(link('countdown-extension-inspiration', row.inspiration.text, row.inspiration.url));
+        if (row.inspiration) {
+          const line = node('p', 'countdown-extension-inspiration', '');
+          line.append(link('', row.inspiration.text, row.inspiration.url), refreshButton());
+          item.append(line);
+        }
         return item;
       }));
       renderCard(rows.map((row) => row.inspiration).find(Boolean));
@@ -82,6 +105,11 @@
         manage.type = 'button';
         manage.addEventListener('click', () => chrome.runtime.sendMessage({ type: 'openSettings' }));
         dashboard.append(manage);
+      }
+      // The buttons were replaced, so keep keyboard focus on the visible one.
+      if (refreshing) {
+        placeCard();
+        [...document.querySelectorAll('.countdown-extension-refresh')].find((button) => button.getClientRects().length)?.focus();
       }
     }
     dashboard.querySelectorAll('.countdown-extension-value').forEach((element, index) => {

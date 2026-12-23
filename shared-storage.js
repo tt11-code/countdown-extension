@@ -31,6 +31,7 @@
       birthday: typeof source.birthday === 'string' ? source.birthday : '',
       birthdayEnabled: source.birthdayEnabled !== false,
       showInspiration: source.showInspiration !== false,
+      inspirationSkips: Number.isSafeInteger(source.inspirationSkips) && source.inspirationSkips > 0 ? source.inspirationSkips : 0,
       milestones: normalizedMilestones,
       order
     };

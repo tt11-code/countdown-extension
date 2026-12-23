@@ -12,8 +12,10 @@ page is technically able to read the displayed text.
 ## Daily inspiration
 
 A card on the left shows something remarkable someone did at your current age, or,
-every third day, at a younger age. It has a picture and a link to its source. In small windows it becomes a line
-under the birthday countdown. It changes daily and can be turned off in the popup.
+every third day, at a younger age. It has a picture and a link to its source.
+It changes daily, and the ↻ button moves on to another one in every open tab. In small
+windows the card becomes a line under the birthday countdown. It can be turned off in
+the popup.
 
 The facts are in `inspirations.js` and the pictures in `images/`, so nothing is
 looked up or sent anywhere. They cover ages 13 to 40. The comment at the top of

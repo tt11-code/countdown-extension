@@ -53,11 +53,12 @@
   }
 
   // One fact per calendar day, so every tab shows the same one. Every third day it is someone younger.
-  function dailyInspiration(inspirations, age, now) {
+  // Each refresh skips ahead one day, for good, so skipped facts do not come straight back.
+  function dailyInspiration(inspirations, age, now, skips = 0) {
     const sameAge = inspirations.filter((item) => factAge(item) === age);
     // By name, because the list is grouped by age and this mixes the ages.
     const younger = inspirations.filter((item) => factAge(item) < age).sort((a, b) => a.name.localeCompare(b.name));
-    const day = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
+    const day = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000 + skips;
     const turn = Math.floor(day / 3);
     const showYounger = younger.length && (day % 3 === 2 || !sameAge.length);
     const item = showYounger
@@ -76,7 +77,7 @@
             value: formatDuration(birthday.target - now),
             title: '',
             support: `Until I turn ${birthday.age} years old`,
-            inspiration: data.showInspiration ? dailyInspiration(inspirations, birthday.age - 1, now) : null
+            inspiration: data.showInspiration ? dailyInspiration(inspirations, birthday.age - 1, now, data.inspirationSkips) : null
           }]
           : [];
       }

@@ -42,6 +42,13 @@ assert.strictEqual(twoMonths.filter((age) => age === 25).length, 40, 'own age tw
 assert.strictEqual(twoMonths.filter((age) => age < 25).length, 20, 'someone younger every third day');
 assert.ok(new Set(twoMonths).size > 8, 'younger days cover many ages');
 assert.ok(!shownAges('2000-06-15', 12, 3).includes(25) && shownAges('2000-06-15', 15, 3).includes(25), 'switches on the birthday');
+const afterSkips = (inspirationSkips, day) => countdownRows({ ...data, birthday: '2000-01-01', showInspiration: true, inspirationSkips }, new Date(2025, 5, day), facts)
+  .find((row) => row.inspiration).inspiration;
+for (let skips = 0; skips < 40; skips += 1) {
+  assert.notStrictEqual(afterSkips(skips + 1, 1).name, afterSkips(skips, 1).name, 'refresh shows someone else');
+  assert.ok(factAge(afterSkips(skips, 1)) <= 25, 'refresh never shows someone older');
+}
+assert.notStrictEqual(afterSkips(3, 2).name, afterSkips(3, 1).name, 'the next day still brings a new one after refreshing');
 assert.ok(shownAges('1950-01-01', 1, 6).every((age) => age <= 40), 'older than the list still gets a fact');
 
 const perAge = {};

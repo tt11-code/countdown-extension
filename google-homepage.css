@@ -25,12 +25,32 @@
 }
 #countdown-extension-dashboard .countdown-extension-support { margin-top: 4px; }
 #countdown-extension-dashboard .countdown-extension-inspiration {
-  display: inline-block;
-  margin-top: 6px;
-  color: inherit;
+  margin: 6px 0 0;
   font-size: 13px;
+}
+#countdown-extension-dashboard .countdown-extension-inspiration a {
+  color: inherit;
   text-decoration: underline;
 }
+.countdown-extension-refresh {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: none;
+  font: 16px/24px Arial, Helvetica, sans-serif;
+  opacity: .7;
+  cursor: pointer;
+}
+.countdown-extension-refresh:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  opacity: 1;
+}
+.countdown-extension-refresh:focus-visible { outline: 2px solid currentColor; }
 #countdown-extension-dashboard .countdown-extension-manage {
   padding: 0;
   border: 0;
@@ -55,7 +75,6 @@
   position: fixed;
   top: 50%;
   box-sizing: border-box;
-  width: 240px;
   padding: 12px;
   border-radius: 20px;
   background: color-mix(in srgb, currentColor 6%, transparent);
@@ -81,9 +100,14 @@
   font-size: 14px;
   line-height: 1.45;
 }
-#countdown-extension-card .countdown-extension-credit {
-  display: block;
+#countdown-extension-card .countdown-extension-card-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
   margin-top: 8px;
+}
+#countdown-extension-card .countdown-extension-credit {
+  flex: 1;
   font-size: 10px;
   line-height: 1.4;
   opacity: .7;
