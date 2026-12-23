@@ -3,7 +3,7 @@
   flex: none;
   width: min(760px, calc(100% - 32px));
   margin: 24px auto 16px;
-  color: #000;
+  color: inherit;
   font-family: Arial, Helvetica, sans-serif;
   text-align: center;
   contain: layout style;
@@ -24,8 +24,13 @@
   font-weight: 400;
 }
 #countdown-extension-dashboard .countdown-extension-support { margin-top: 4px; }
-#countdown-extension-dashboard .countdown-extension-link {
-  color: #000;
+#countdown-extension-dashboard .countdown-extension-manage {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  text-decoration: underline;
+  cursor: pointer;
   font-size: 12px;
 }
 @media (max-width: 440px) {
