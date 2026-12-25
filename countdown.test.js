@@ -63,4 +63,19 @@ facts.forEach((fact) => {
   perAge[age] = (perAge[age] || 0) + 1;
 });
 for (let age = 13; age <= 40; age += 1) assert.ok(perAge[age] >= 7, `fewer than 7 facts for age ${age}`);
-console.log('ok');
+
+// Refreshing only writes its own key, and a count saved by an older version still applies until then.
+require('./shared-storage.js');
+const stored = { countdownData: { birthday: '2000-01-01', inspirationSkips: 4 } };
+globalThis.chrome = { runtime: {}, storage: { local: {
+  get: (keys, done) => done(structuredClone(stored)),
+  set: async (values) => { Object.assign(stored, values); }
+} } };
+(async () => {
+  const { get, saveSkips } = window.CountdownStorage;
+  assert.strictEqual((await get()).inspirationSkips, 4);
+  await saveSkips(5);
+  assert.strictEqual((await get()).inspirationSkips, 5);
+  assert.deepStrictEqual(stored.countdownData, { birthday: '2000-01-01', inspirationSkips: 4 }, 'refresh leaves countdown data alone');
+  console.log('ok');
+})();

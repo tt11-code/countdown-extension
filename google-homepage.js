@@ -39,10 +39,11 @@
     button.title = 'Show another';
     button.setAttribute('aria-label', 'Show another inspiration');
     // Saving updates every open tab through storage.onChanged.
-    button.addEventListener('click', async () => {
-      const latest = await CountdownStorage.get();
-      latest.inspirationSkips += 1;
-      await CountdownStorage.save(latest);
+    button.addEventListener('click', async (event) => {
+      // Scripts on the Google page can call click(), so only accept real ones.
+      if (!event.isTrusted) return;
+      const { inspirationSkips } = await CountdownStorage.get();
+      await CountdownStorage.saveSkips(inspirationSkips + 1);
     });
     return button;
   }
@@ -103,7 +104,9 @@
       if (rows.length) {
         const manage = node('button', 'countdown-extension-manage', 'Manage countdowns');
         manage.type = 'button';
-        manage.addEventListener('click', () => chrome.runtime.sendMessage({ type: 'openSettings' }));
+        manage.addEventListener('click', (event) => {
+          if (event.isTrusted) chrome.runtime.sendMessage({ type: 'openSettings' });
+        });
         dashboard.append(manage);
       }
       // The buttons were replaced, so keep keyboard focus on the visible one.
@@ -145,9 +148,11 @@
   }
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== 'local' || !changes[CountdownStorage.STORAGE_KEY]) return;
-    data = CountdownStorage.normalize(changes[CountdownStorage.STORAGE_KEY].newValue);
-    render();
+    if (areaName !== 'local' || !(changes[CountdownStorage.STORAGE_KEY] || changes[CountdownStorage.SKIPS_KEY])) return;
+    CountdownStorage.get().then((stored) => {
+      data = stored;
+      render();
+    }).catch(() => {});
   });
 
   if (!attach()) {

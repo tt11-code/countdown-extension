@@ -2,6 +2,8 @@
   'use strict';
 
   const STORAGE_KEY = 'countdownData';
+  // Kept apart so that a refresh on the Google page never rewrites the birthday or milestones.
+  const SKIPS_KEY = 'inspirationSkips';
 
   function makeId() {
     return typeof crypto !== 'undefined' && crypto.randomUUID
@@ -39,12 +41,14 @@
 
   function get() {
     return new Promise((resolve, reject) => {
-      chrome.storage.local.get(STORAGE_KEY, (result) => {
+      chrome.storage.local.get([STORAGE_KEY, SKIPS_KEY], (result) => {
         if (chrome.runtime.lastError) {
           reject(new Error(chrome.runtime.lastError.message));
           return;
         }
-        resolve(normalize(result[STORAGE_KEY]));
+        const data = normalize(result[STORAGE_KEY]);
+        // Until the first refresh, use the count that versions before 2.3.2 kept in countdownData.
+        resolve({ ...data, inspirationSkips: result[SKIPS_KEY] ?? data.inspirationSkips });
       });
     });
   }
@@ -59,11 +63,17 @@
     });
   }
 
+  function saveSkips(count) {
+    return chrome.storage.local.set({ [SKIPS_KEY]: count });
+  }
+
   window.CountdownStorage = {
     STORAGE_KEY,
+    SKIPS_KEY,
     makeId,
     normalize,
     get,
-    save
+    save,
+    saveSkips
   };
 }());

@@ -6,8 +6,10 @@ modify its built-in New Tab page, so Chrome's shortcuts and theme are not shown,
 and new tabs need an internet connection.
 
 Countdown data stays in `chrome.storage.local` under `countdownData`, and the
-extension sends it nowhere. Countdowns are drawn inside the Google page, so that
-page is technically able to read the displayed text.
+extension sends it nowhere. Countdowns are drawn inside the Google page, so scripts
+on that page are technically able to read the displayed text. The birthday countdown
+and the age it shows are enough to work out your full date of birth. Turn off the
+birthday countdown in the popup if you do not want that.
 
 ## Daily inspiration
 
